@@ -6,6 +6,7 @@ import AppKit.NSView
 import AppKit.NSWindowOrderingMode
 import CoreGraphics.CGRect
 import CoreGraphics.CGSize
+import Foundation.ExportAttribute
 
 /**
  * Base of every container that holds Compose children. A panel measures and arranges its children
@@ -95,6 +96,12 @@ abstract class Panel internal constructor() : NSView() {
     }
 
     override val IsFlipped: Boolean get() = true
+
+    // DotKt emits a Kotlin property override as `prop_get<IsFlipped>` with an explicit MethodImpl override,
+    // which the ObjC registrar does not see (it matches overrides by name), so AppKit kept reading the base
+    // class's `isFlipped`. An explicitly exported method registers the selector for this class.
+    @ExportAttribute("isFlipped")
+    fun isFlippedSelector(): Boolean = true
 
     override val IntrinsicContentSize: CGSize get() = measure(CGSize(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY))
 }
