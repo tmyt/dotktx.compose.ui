@@ -368,7 +368,7 @@ until new entries arrive.
 
 ## 9. DotKt notes
 
-Facts verified while building this backend (DotKt SDK 0.9.36):
+Facts verified while building this backend (DotKt SDK 0.9.37):
 
 - **CGFloat is `NFloat`.** Pass `NFloat(x)` and read `.Value` (`System.Runtime.InteropServices.NFloat`);
   `CGRect`, `CGSize`, `CGPoint` constructors take doubles.

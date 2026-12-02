@@ -21,8 +21,8 @@ fun main() = application {
 
 | Package | Kotlin package | State |
 |---|---|---|
-| `DotKtX.Compose.UI.WinUI` | `dotktx.compose.ui.winui` | experimental; DotKt SDK 0.9.36 |
-| `DotKtX.Compose.UI.AppKit` | `dotktx.compose.ui.appkit` | experimental; DotKt SDK 0.9.36 |
+| `DotKtX.Compose.UI.WinUI` | `dotktx.compose.ui.winui` | experimental; DotKt SDK 0.9.37 |
+| `DotKtX.Compose.UI.AppKit` | `dotktx.compose.ui.appkit` | experimental; DotKt SDK 0.9.37 |
 
 The same program on AppKit (macOS). Controls take title strings instead of content, and `main` needs no
 thread attribute because AppKit runs on the main thread:
@@ -41,7 +41,7 @@ fun main() = application {
 
 Design: [`docs/design-winui.md`](docs/design-winui.md), [`docs/design-appkit.md`](docs/design-appkit.md).
 
-## Status (2026-11-29, DotKt SDK 0.9.36)
+## Status (2026-12-02, DotKt SDK 0.9.37)
 
 `DotKtX.Compose.UI.WinUI` is its own assembly over the separately built Compose runtime DLL. All
 eight samples (counter, gallery, shell, interop, inputs, pickers, collections, commands) run on
@@ -156,7 +156,7 @@ A complete application project:
     <StartupObject>MainKt</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="0.4.0" />
+    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="0.4.1" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
   </ItemGroup>
 </Project>
@@ -165,7 +165,7 @@ A complete application project:
 with `global.json` pinning the DotKt SDK the packages were built with:
 
 ```json
-{ "msbuild-sdks": { "DotKt.Sdk": "0.9.36" } }
+{ "msbuild-sdks": { "DotKt.Sdk": "0.9.37" } }
 ```
 
 The library is compiled against the Windows SDK projection that .NET SDK 10 selects
@@ -175,7 +175,7 @@ one.
 
 ```bash
 bash ../dotktx.compose/scripts/pack.sh   # Compose runtime and compiler plugin packages
-bash scripts/pack.sh                     # DotKtX.Compose.UI.Annotations, .Analyzers and .WinUI into artifacts/packages
+bash scripts/pack.sh                     # DotKtX.Compose.UI.Annotations, .Analyzers, .WinUI and .AppKit into artifacts/packages
 bash scripts/verify-packages.sh          # counter built from the packages, run with its UI Automation test
 ```
 
