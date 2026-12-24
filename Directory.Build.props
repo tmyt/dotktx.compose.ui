@@ -26,8 +26,8 @@
          libraries fail code-signature validation at launch; applications build for the machine's architecture. -->
     <_DotKtXHostArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_DotKtXHostArchitecture>
     <DotKtXAppKitRuntimeIdentifier>osx-$(_DotKtXHostArchitecture)</DotKtXAppKitRuntimeIdentifier>
-    <DotKtXComposeUIVersion>0.4.4-beta2</DotKtXComposeUIVersion>
-    <DotKtXAtomicFUVersion>[0.9.22-beta2]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.20-beta2]</DotKtXCoroutinesVersion>
+    <DotKtXComposeUIVersion>0.4.4-beta4</DotKtXComposeUIVersion>
+    <DotKtXAtomicFUVersion>[0.9.22-beta4]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.20-beta4]</DotKtXCoroutinesVersion>
   </PropertyGroup>
 </Project>
