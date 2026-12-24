@@ -4,6 +4,6 @@
     "rollForward": "latestFeature"
   },
   "msbuild-sdks": {
-    "DotKt.Sdk": "0.9.42-beta4"
+    "DotKt.Sdk": "0.9.42-rc1"
   }
 }
