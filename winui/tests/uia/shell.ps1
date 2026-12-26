@@ -3,6 +3,8 @@
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $A = [System.Windows.Automation.AutomationElement]
 $Scope = [System.Windows.Automation.TreeScope]
+$Invoke = [System.Windows.Automation.InvokePattern]
+$SelectionItem = [System.Windows.Automation.SelectionItemPattern]
 $failures = 0
 
 function Cond($property, $value) { New-Object System.Windows.Automation.PropertyCondition($property, $value) }
@@ -10,8 +12,23 @@ function Pattern($element, $pattern) { $element.GetCurrentPattern($pattern::Patt
 function Find-Id($root, $id) { $root.FindFirst($Scope::Descendants, (Cond $A::AutomationIdProperty $id)) }
 function Find-Name($root, $name) { $root.FindFirst($Scope::Descendants, (Cond $A::NameProperty $name)) }
 function Text($root, $id) { (Find-Id $root $id).Current.Name }
-function Select-Name($root, $name) { (Pattern (Find-Name $root $name) ([System.Windows.Automation.SelectionItemPattern])).Select() }
-function Invoke-Id($root, $id) { (Pattern (Find-Id $root $id) ([System.Windows.Automation.InvokePattern])).Invoke() }
+
+# The element to act on: the first descendant that matches $condition and supports $pattern. While the
+# window updates, UI Automation can miss an element for a moment, or find only the text inside it, which
+# has the same name but not the pattern; wait for the element itself instead of skipping the action.
+function Wait-Target($root, $condition, $pattern) {
+  $supported = Cond $A::("Is$($pattern.Name)AvailableProperty") $true
+  $target = New-Object System.Windows.Automation.AndCondition($condition, $supported)
+  for ($t = 0; $t -lt 20; $t++) {
+    $e = $root.FindFirst($Scope::Descendants, $target)
+    if ($e) { return $e }
+    Start-Sleep -Milliseconds 150
+  }
+}
+function Target-Id($root, $id, $pattern) { Pattern (Wait-Target $root (Cond $A::AutomationIdProperty $id) $pattern) $pattern }
+function Wait-Item($root, $name) { Wait-Target $root (Cond $A::NameProperty $name) $SelectionItem }
+function Select-Name($root, $name) { (Pattern (Wait-Item $root $name) $SelectionItem).Select() }
+function Invoke-Id($root, $id) { (Target-Id $root $id $Invoke).Invoke() }
 
 function Check($label, $expected, [scriptblock]$probe) {
   $actual = $null
@@ -42,7 +59,7 @@ Check 'first tab content' 'Editing Doc 1' { Text $win 'tabContent' }
 Select-Name $win 'Doc 2'
 Check 'select second tab' 'tabs=1,2 selected=2' { Text $win 'tabsEcho' }
 Check 'second tab content' 'Editing Doc 2' { Text $win 'tabContent' }
-(Pattern (Find-Id $win 'docText') ([System.Windows.Automation.ValuePattern])).SetValue('hello')
+(Target-Id $win 'docText' ([System.Windows.Automation.ValuePattern])).SetValue('hello')
 Select-Name $win 'Doc 1'
 Check 'other tab has its own text' '' { (Pattern (Find-Id $win 'docText') ([System.Windows.Automation.ValuePattern])).Current.Value }
 Select-Name $win 'Doc 2'
@@ -50,8 +67,7 @@ Check 'tab text kept' 'hello' { (Pattern (Find-Id $win 'docText') ([System.Windo
 Invoke-Id $win 'AddButton'
 Check 'add tab' 'tabs=1,2,3 selected=3' { Text $win 'tabsEcho' }
 Check 'added tab content' 'Editing Doc 3' { Text $win 'tabContent' }
-$doc1 = Find-Name (Find-Id $win 'tabs') 'Doc 1'
-(Pattern (Find-Id $doc1 'CloseButton') ([System.Windows.Automation.InvokePattern])).Invoke()
+Invoke-Id (Wait-Item $win 'Doc 1') 'CloseButton'
 Check 'close tab' 'tabs=2,3 selected=3' { Text $win 'tabsEcho' }
 Check 'content after close' 'Editing Doc 3' { Text $win 'tabContent' }
 
@@ -64,7 +80,7 @@ Check 'pane toggle opens' 'page=documents history=1 pane=open' { Text $win 'shel
 # Expander: user expansion and application-driven collapse.
 Select-Name $win 'About'
 Check 'navigate to About' 'page=about history=2 pane=open' { Text $win 'shellEcho' }
-(Pattern (Find-Id $win 'details') ([System.Windows.Automation.ExpandCollapsePattern])).Expand()
+(Target-Id $win 'details' ([System.Windows.Automation.ExpandCollapsePattern])).Expand()
 Check 'Expander expands' 'expanded=yes' { Text $win 'detailsEcho' }
 Check 'Expander content' 'Built with the Compose runtime on WinUI 3.' { Text $win 'detailsText' }
 Invoke-Id $win 'toggleDetails'
@@ -74,7 +90,7 @@ Check 'Expander echo' 'expanded=no' { Text $win 'detailsEcho' }
 # TitleBar back button walks the history.
 Invoke-Id $win 'PART_BackButton'
 Check 'back to Documents' 'page=documents history=1 pane=open' { Text $win 'shellEcho' }
-Check 'navigation selection follows back' 'True' { [string](Pattern (Find-Name $win 'Documents') ([System.Windows.Automation.SelectionItemPattern])).Current.IsSelected }
+Check 'navigation selection follows back' 'True' { [string](Pattern (Find-Name $win 'Documents') $SelectionItem).Current.IsSelected }
 Invoke-Id $win 'PART_BackButton'
 Check 'back to Home' 'page=home history=0 pane=open' { Text $win 'shellEcho' }
 
