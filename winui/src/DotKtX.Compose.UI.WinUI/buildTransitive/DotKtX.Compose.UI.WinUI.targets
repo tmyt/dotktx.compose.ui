@@ -7,7 +7,7 @@
        Windows stretches its bitmap on high-DPI monitors. Executable WinUI consumers get this default
        before the compiler or DotKt reads ApplicationManifest; an explicit manifest wins. -->
   <Target Name="DotKtXComposeWinUISetDefaultApplicationManifest"
-          BeforeTargets="PrepareForBuild;SetWin32ManifestProperties;CoreCompile;DotKtIlEmit"
+          BeforeTargets="PrepareForBuild;SetWin32ManifestProperties;CoreCompile"
           Condition="'$(UseWinUI)' == 'true' and
                      ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and
                      '$(ApplicationManifest)' == '' and '$(NoWin32Manifest)' != 'true'">
