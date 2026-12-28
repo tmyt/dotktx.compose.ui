@@ -157,7 +157,7 @@ A complete application project:
     <StartupObject>MainKt</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="0.4.6" />
+    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="[0.4.6]" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
   </ItemGroup>
 </Project>
