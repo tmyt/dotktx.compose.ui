@@ -21,8 +21,8 @@ fun main() = application {
 
 | Package | Kotlin package | State |
 |---|---|---|
-| `DotKtX.Compose.UI.WinUI` | `dotktx.compose.ui.winui` | experimental; .NET 10; DotKt SDK 0.9.44-rc2 |
-| `DotKtX.Compose.UI.AppKit` | `dotktx.compose.ui.appkit` | experimental; .NET 10; DotKt SDK 0.9.44-rc2 |
+| `DotKtX.Compose.UI.WinUI` | `dotktx.compose.ui.winui` | experimental; .NET 10; DotKt SDK 0.9.44 |
+| `DotKtX.Compose.UI.AppKit` | `dotktx.compose.ui.appkit` | experimental; .NET 10; DotKt SDK 0.9.44 |
 
 The same program on AppKit (macOS). Controls take title strings instead of content, and `main` needs no
 thread attribute because AppKit runs on the main thread:
@@ -41,7 +41,7 @@ fun main() = application {
 
 Design: [`docs/design-winui.md`](docs/design-winui.md), [`docs/design-appkit.md`](docs/design-appkit.md).
 
-## Status (2026-12-28, DotKt SDK 0.9.44-rc2)
+## Status
 
 `DotKtX.Compose.UI.WinUI` is its own assembly over the separately built Compose runtime DLL. All
 eight samples (counter, gallery, shell, interop, inputs, pickers, collections, commands) run on
@@ -132,8 +132,9 @@ architecture (a universal Release bundle fails code-signature validation). Desig
 
 ## Packages
 
-An application references `DotKtX.Compose.UI.WinUI` and `Microsoft.WindowsAppSDK`. The package
-brings the Compose runtime and, through it, the Compose compiler plugin
+Reference `DotKtX.Compose.UI.WinUI` or `DotKtX.Compose.UI.AppKit` version **0.4.6** from NuGet.org.
+A WinUI application also references `Microsoft.WindowsAppSDK`. The Compose UI package brings the
+Compose runtime and, through it, the Compose compiler plugin
 (`DotKtX.AndroidX.Compose.Compiler`), so `@Composable` code compiles without further setup. It also
 brings `DotKtX.Compose.UI.Analyzers`, a compiler plugin that reports mistakes at build time and in the
 editor, such as a `main` without `@STAThreadAttribute`; set `DotKtXComposeUIAnalyzersEnabled` to
@@ -156,7 +157,7 @@ A complete application project:
     <StartupObject>MainKt</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="0.4.6-rc2" />
+    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="0.4.6" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
   </ItemGroup>
 </Project>
@@ -165,7 +166,7 @@ A complete application project:
 with `global.json` pinning the DotKt SDK the packages were built with:
 
 ```json
-{ "msbuild-sdks": { "DotKt.Sdk": "0.9.44-rc2" } }
+{ "msbuild-sdks": { "DotKt.Sdk": "0.9.44" } }
 ```
 
 The library is compiled against the Windows SDK projection that .NET SDK 10 selects
@@ -193,10 +194,9 @@ runs the analyzer tests and package smoke build on pull requests. The smoke buil
 The workflow pins a sibling `dotktx.compose` commit. Update that pin together with the
 expected Compose runtime and compiler plugin versions when upgrading Compose.
 
-Before a future release, choose a new `DotKtXComposeUIVersion` and confirm the exact compiler,
-runtime, AtomicFU and Coroutines dependencies will be available on NuGet.org. The
-`v<version>` Git tag must match all four packages. Existing prerelease inputs can still come
-from the legacy feed while building and testing.
+Before releasing, set `DotKtXComposeUIVersion` and confirm that the required DotKt SDK, Compose
+compiler and runtime, AtomicFU and Coroutines versions are on NuGet.org. The `v<version>` Git tag
+must match all four packages.
 
 For NuGet.org Trusted Publishing, set the `release` environment variable `NUGET_USER` to the
 personal NuGet.org profile name (`tmyt`). Configure the personal policy for owner `tmyt`,
