@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # Build the counter sample against the packages (winui/tests/package-smoke), check that the analyzers
-# from the packages ran, and run its UI Automation test on Windows. Pack first: ../dotktx.compose/scripts/pack.sh, then scripts/pack.sh.
+# from the packages ran, and run its UI Automation test on Windows unless --build-only is passed.
+# Pack first: ../dotktx.compose/scripts/pack.sh, then scripts/pack.sh.
 # DotKtX.Compose.UI.* and DotKtX.AndroidX.* are restored into a fresh cache, so an older copy of the
 # same version is never tested; other packages are reused read-only from the global cache.
 set -euo pipefail
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --build-only ) ]]; then
+  echo "Usage: $0 [--build-only]" >&2
+  exit 2
+fi
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$REPO"
 CACHE="$(mktemp -d "${TMPDIR:-/tmp}/dotktx-compose-ui-packages.XXXXXX")"
@@ -35,5 +40,7 @@ if ! grep -q "warning .*needs an STA main thread" "$log"; then
   echo "FAILED: DotKtX.Compose.UI.Analyzers did not report main without @STAThreadAttribute (full log: $log)"; exit 1
 fi
 echo "BUILT package-smoke with DotKtX.Compose.UI.WinUI $version, .NET SDK $(cd "$(dirname "$project")" && dotnet --version)"
-bash "$REPO/scripts/uia.sh" counter "$REPO/winui/tests/package-smoke/bin/Release/net10.0-windows10.0.19041.0/win-x64"
+if [[ ${1:-} != --build-only ]]; then
+  bash "$REPO/scripts/uia.sh" counter "$REPO/winui/tests/package-smoke/bin/Release/net10.0-windows10.0.19041.0/win-x64"
+fi
 echo "PASS package-smoke"

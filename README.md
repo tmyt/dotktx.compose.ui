@@ -184,3 +184,22 @@ bash scripts/verify-packages.sh          # counter built from the packages, run 
 `Directory.Build.*` files shadow the repository's, and its `global.json` selects .NET SDK 10. The
 application manifest, the Windows App SDK version and the compiler plugin come from the packages alone,
 and a reference conflict warning (MSB3277) fails the check.
+
+## Maintainer releases
+
+The [release workflow](.github/workflows/release.yml) packs all four Compose UI packages and
+runs the analyzer tests and package smoke build on pull requests. The smoke build uses
+`scripts/verify-packages.sh --build-only`; the default still runs UI Automation locally.
+The workflow pins a sibling `dotktx.compose` commit. Update that pin together with the
+expected Compose runtime and compiler plugin versions when upgrading Compose.
+
+Before a future release, choose a new `DotKtXComposeUIVersion` and confirm the exact compiler,
+runtime, AtomicFU and Coroutines dependencies will be available on NuGet.org. The
+`v<version>` Git tag must match all four packages. Existing prerelease inputs can still come
+from the legacy feed while building and testing.
+
+For NuGet.org Trusted Publishing, set the `release` environment variable `NUGET_USER` to the
+personal NuGet.org profile name (`tmyt`). Configure the personal policy for owner `tmyt`,
+repository `dotktx.compose.ui`, workflow `release.yml`, and GitHub environment `release`.
+Use **Push new packages and package versions**, scoped to `DotKtX.Compose.UI.*`.
+Publication runs only for a matching version tag, never for a pull request or branch dispatch.

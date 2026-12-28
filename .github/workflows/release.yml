@@ -1,0 +1,106 @@
+name: release
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: dotktx.compose.ui
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: tmyt/dotktx.compose
+          ref: 456e5bd5240a31a48ca390789a15d8c0d85289b0
+          path: dotktx.compose
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+          dotnet-quality: ga
+      - name: Select the .NET 10 SDK and install the macOS workload
+        run: |
+          for repo in dotktx.compose.ui dotktx.compose; do
+            jq '.sdk = {"version":"10.0.100","rollForward":"latestFeature","allowPrerelease":false}' \
+              "$repo/global.json" > "$repo/global.json.tmp"
+            mv "$repo/global.json.tmp" "$repo/global.json"
+          done
+          cd dotktx.compose.ui
+          dotnet workload install macos
+      - name: Pack the Compose dependency
+        working-directory: dotktx.compose
+        run: bash scripts/pack.sh
+      - name: Pack all Compose UI packages
+        working-directory: dotktx.compose.ui
+        env:
+          RepositoryCommit: ${{ github.sha }}
+          RepositoryUrl: https://github.com/${{ github.repository }}.git
+          RepositoryType: git
+        run: |
+          bash scripts/pack.sh
+          shopt -s nullglob
+          packages=(artifacts/packages/*.nupkg)
+          if (( ${#packages[@]} != 4 )); then
+            echo "Expected exactly four Compose UI packages" >&2
+            exit 1
+          fi
+          for id in Annotations Analyzers WinUI AppKit; do
+            packages=(artifacts/packages/DotKtX.Compose.UI."$id".*.nupkg)
+            if (( ${#packages[@]} != 1 )); then
+              echo "Expected exactly one DotKtX.Compose.UI.$id package" >&2
+              exit 1
+            fi
+          done
+      - name: Verify analyzer diagnostics and build the package smoke test
+        working-directory: dotktx.compose.ui
+        run: |
+          bash scripts/test-analyzers.sh
+          bash scripts/verify-packages.sh --build-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-nupkgs
+          path: dotktx.compose.ui/artifacts/packages/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request'
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: ga
+      - uses: tmyt/dotkt/.github/actions/publish-nuget@4cbf18232031ed37241460509e3b90165176fcf7
+        with:
+          nuget-user: ${{ vars.NUGET_USER }}
+          packages: 'DotKtX.Compose.UI.Annotations DotKtX.Compose.UI.Analyzers DotKtX.Compose.UI.WinUI DotKtX.Compose.UI.AppKit'
