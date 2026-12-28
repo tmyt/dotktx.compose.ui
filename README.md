@@ -203,3 +203,7 @@ personal NuGet.org profile name (`tmyt`). Configure the personal policy for owne
 repository `dotktx.compose.ui`, workflow `release.yml`, and GitHub environment `release`.
 Use **Push new packages and package versions**, scoped to `DotKtX.Compose.UI.*`.
 Publication runs only for a matching version tag, never for a pull request or branch dispatch.
+
+After a partial upload, wait for the accepted versions to be indexed, then
+use **Re-run failed jobs** on the original run. Do not dispatch again or
+rebuild: the publish job must reuse the original `unsigned-nupkgs` artifact.
