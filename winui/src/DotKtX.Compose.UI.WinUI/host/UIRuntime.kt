@@ -9,7 +9,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.setMain
 import Microsoft.UI.Dispatching.DispatcherQueue
+import System.Action
+import System.Action1
+import System.AppContext
 import System.Environment
+import System.Func3
+import System.IDisposable
 import System.Threading.Thread
 
 /**
@@ -27,8 +32,40 @@ internal class UIRuntime private constructor(val queue: DispatcherQueue) {
     private val scope = CoroutineScope(dispatcher + frameClock + job)
     val recomposer = Recomposer(scope.coroutineContext)
     private val snapshots = GlobalSnapshotManager(dispatcher)
+    private var hotReload: AutoCloseable? = null
+
+    private fun attachHotReload() {
+        // The SDK startup hook publishes this delegate using the app's own Recomposer type.
+        @Suppress("UNCHECKED_CAST")
+        val attach = AppContext.GetData("DotKt.Watch.Compose.Attach") as? Func3<Recomposer, Action1<Action>, IDisposable>
+            ?: return
+        val registration = attach.invoke(recomposer, Action1<Action> { work ->
+            if (!queue.TryEnqueue { work() }) error("The WinUI dispatcher queue has shut down")
+        })
+        // Embedded ComposeHost instances share this runtime but do not own application shutdown.
+        val stopping = try {
+            queue.ShutdownStarting.subscribe { _, _ -> detachHotReload() }
+        } catch (e: Throwable) {
+            registration.Dispose()
+            throw e
+        }
+        hotReload = AutoCloseable {
+            try {
+                stopping.close()
+            } finally {
+                registration.Dispose()
+            }
+        }
+    }
+
+    private fun detachHotReload() {
+        val registration = hotReload ?: return
+        hotReload = null
+        registration.close()
+    }
 
     private fun start() {
+        attachHotReload()
         // The first UI thread becomes Dispatchers.Main, so LaunchedEffect and plain Main code land on it.
         if (runtimes.isEmpty()) Dispatchers.setMain(dispatcher)
         snapshots.start()
@@ -55,10 +92,14 @@ internal class UIRuntime private constructor(val queue: DispatcherQueue) {
 
     fun shutdown() {
         runtimes.remove(threadId())
-        recomposer.cancel()
-        frameClock.dispose()
-        snapshots.stop()
-        job.cancel()
+        try {
+            detachHotReload()
+        } finally {
+            recomposer.cancel()
+            frameClock.dispose()
+            snapshots.stop()
+            job.cancel()
+        }
     }
 
     companion object {
