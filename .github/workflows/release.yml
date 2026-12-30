@@ -47,6 +47,13 @@ jobs:
           done
           cd dotktx.compose.ui
           dotnet workload install macos
+      - name: Use the pinned GitHub release packages
+        if: github.event_name != 'pull_request'
+        uses: tmyt/dotkt/.github/actions/release-feed@32e546d07cb17e42eff8b21754a926e0e0b777f6
+        with:
+          projects: |
+            dotktx.compose.ui
+            dotktx.compose
       - name: Pack the Compose dependency
         working-directory: dotktx.compose
         run: bash scripts/pack.sh
@@ -100,7 +107,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
           dotnet-quality: ga
-      - uses: tmyt/dotkt/.github/actions/publish-nuget@4cbf18232031ed37241460509e3b90165176fcf7
+      - uses: tmyt/dotkt/.github/actions/publish-nuget@32e546d07cb17e42eff8b21754a926e0e0b777f6
         with:
           nuget-user: ${{ vars.NUGET_USER }}
           packages: 'DotKtX.Compose.UI.Annotations DotKtX.Compose.UI.Analyzers DotKtX.Compose.UI.WinUI DotKtX.Compose.UI.AppKit'
+
+  release:
+    needs: publish
+    permissions:
+      contents: write
+    uses: tmyt/dotkt/.github/workflows/release-assets.yml@32e546d07cb17e42eff8b21754a926e0e0b777f6
