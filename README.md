@@ -193,7 +193,8 @@ runs the analyzer tests and package smoke build on pull requests. The smoke buil
 `scripts/verify-packages.sh --build-only`; the default still runs UI Automation locally.
 The workflow does not run `scripts/test-analyzers-lsp.sh`, which checks the analyzers in an installed
 Kotlin LSP; run it locally after changing the analyzers and when a new Kotlin LSP comes out.
-The workflow pins a sibling `dotktx.compose` commit. Update that pin together with the
+The workflow pins a sibling `dotktx.compose` commit. Pull requests pack the sibling locally;
+release tags use its published GitHub assets for the package smoke build. Update that pin together with the
 expected Compose runtime and compiler plugin versions when upgrading Compose.
 
 Before releasing, set `DotKtXComposeUIVersion` and confirm that the required DotKt SDK, Compose
