@@ -75,8 +75,11 @@ jobs:
           RepositoryCommit: ${{ github.sha }}
           RepositoryUrl: https://github.com/${{ github.repository }}.git
           RepositoryType: git
+        run: bash scripts/pack.sh
+      - name: Check package outputs on PRs
+        if: github.event_name == 'pull_request'
+        working-directory: dotktx.compose.ui
         run: |
-          bash scripts/pack.sh
           shopt -s nullglob
           packages=(artifacts/packages/*.nupkg)
           if (( ${#packages[@]} != 4 )); then
