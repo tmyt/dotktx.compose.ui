@@ -19,5 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../winui/src/DotKtX.Compose.UI.WinUI/DotKtX.Compose.UI.WinUI.ktproj" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="$(DotKtXWindowsAppSDKVersion)" />
+    <!-- Writes the workspace.json that the Kotlin LSP opens in scripts/test-analyzers-lsp.sh. -->
+    <PackageReference Condition="'$(DotKtXLspWorkspace)' == 'true'" Include="DotKtX.Experimental.LspSupport" Version="[0.9.28]" PrivateAssets="all" IncludeAssets="build" />
   </ItemGroup>
 </Project>

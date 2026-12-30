@@ -16,8 +16,9 @@ class AnalyzersRegistrar : CompilerPluginRegistrar() {
 }
 
 internal class AnalyzersFirExtensionRegistrar : FirExtensionRegistrar() {
-    override fun ExtensionRegistrarContext.configurePlugin() {
-        +::Checkers
+    override fun ExtensionRegistrarContext.configurePlugin() = ifCompatible {
+        // Initializes the diagnostics first, so that nothing is registered when that fails.
         registerDiagnosticContainers(AnalyzerDiagnostics)
+        +::Checkers
     }
 }

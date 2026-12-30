@@ -690,7 +690,7 @@ dotktx.compose.ui/
   analyzers/           K2 compiler plugin (FIR checkers) that reads those annotations, for kotc and the
                        Kotlin LSP; built by scripts/build-analyzers.sh and packed as
                        DotKtX.Compose.UI.Analyzers, whose buildTransitive targets register it
-  analyzers/tests/     sources with expected diagnostics, checked by scripts/test-analyzers.sh
+  analyzers/tests/     diagnostics checked by scripts/test-analyzers.sh and scripts/test-analyzers-lsp.sh
   eng/                 Analyzers.targets: registers the analyzers built from source for this repository
   winui/src/DotKtX.Compose.UI.WinUI/
     buildTransitive/   application manifest and Windows App SDK version targets

@@ -18,7 +18,9 @@ java -cp "$LIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-refl
 # The Kotlin LSP loads a compiler plugin that is not bundled with it only when the manifest declares
 # the IDE builds it is compatible with.
 printf 'Kotlin-Compiler-Plugin-Since-Build: 251\n' >"$OUT/manifest.txt"
-jar cfm "$OUT/DotKtX.Compose.UI.Analyzers.jar" "$OUT/manifest.txt" -C "$OUT/classes" . -C "$SRC/resources" .
-# The package's targets compare this with the Kotlin version of the DotKt SDK that loads the plugin.
+# The package's targets compare this with the Kotlin version of the DotKt SDK that loads the plugin; the
+# plugin compares it with the compiler it runs in.
 basename "$COMPILER" .jar | sed 's/^kotlin-compiler-embeddable-//' >"$OUT/kotlin-version.txt"
+cp "$OUT/kotlin-version.txt" "$OUT/classes/dotktx/compose/ui/analyzers/"
+jar cfm "$OUT/DotKtX.Compose.UI.Analyzers.jar" "$OUT/manifest.txt" -C "$OUT/classes" . -C "$SRC/resources" .
 echo "BUILT $OUT/DotKtX.Compose.UI.Analyzers.jar (Kotlin $(cat "$OUT/kotlin-version.txt"))"

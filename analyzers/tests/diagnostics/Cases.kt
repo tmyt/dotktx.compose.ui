@@ -1,7 +1,7 @@
 // A line that must get a diagnostic ends with an expect comment naming it. scripts/test-analyzers.sh
 // compares these with what the compiler reports, so every other line must stay free of analyzer
 // diagnostics.
-// Only errors are covered: the compiler does not print warnings for sources that have errors.
+// The compiler only prints errors here. scripts/test-analyzers-lsp.sh also checks warnings after an edit.
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import dotktx.compose.ui.winui.Border

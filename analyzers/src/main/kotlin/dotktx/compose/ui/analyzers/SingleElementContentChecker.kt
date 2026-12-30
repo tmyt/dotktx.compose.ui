@@ -1,7 +1,6 @@
 package dotktx.compose.ui.analyzers
 
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -36,14 +35,14 @@ private val EMITS_ONE_ELEMENT = ClassId(ANNOTATIONS, Name.identifier("EmitsOneEl
  */
 internal object SingleElementContentChecker : FirExpressionChecker<FirFunctionCall>(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun check(expression: FirFunctionCall) {
+    override fun check(expression: FirFunctionCall): Unit = ifCompatible {
         val callee = expression.calleeReference.toResolvedNamedFunctionSymbol() ?: return
         val mapping = expression.resolvedArgumentMapping ?: return
         for ((argument, parameter) in mapping) {
             if (!parameter.symbol.hasAnnotation(AT_MOST_ONE_ELEMENT_CONTENT, context.session)) continue
             val lambda = (argument.unwrapArgument() as? FirAnonymousFunctionExpression)?.anonymousFunction ?: continue
             val second = secondElement(lambda, context.session) ?: continue
-            reporter.reportOn(
+            NameDiagnostics.report(
                 second.calleeReference.source,
                 AnalyzerDiagnostics.SEVERAL_ELEMENTS_IN_SINGLE_ELEMENT_CONTENT,
                 "${callee.name} ${parameter.name}",
