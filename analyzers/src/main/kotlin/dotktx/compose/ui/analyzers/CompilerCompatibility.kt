@@ -58,7 +58,6 @@ internal object NameDiagnostics {
 
     context(context: DiagnosticContext, reporter: DiagnosticReporter)
     fun report(source: AbstractKtSourceElement?, factory: KtDiagnosticFactory1<String>, argument: String) {
-        if (source == null) return
         reporter.report(onOrFallback.invokeWithArguments(factory, source, argument, null, context) as KtDiagnostic?, context)
     }
 }
@@ -67,9 +66,9 @@ internal object NameDiagnostics {
  * Runs [block], which uses the API of the compiler that loaded this jar.
  *
  * That API is not stable. In a compiler other than the one the jar was built for (an editor), an
- * incompatible API only turns the analyzers off, because a failing plugin would take completion and
- * highlighting down with it. In the compiler it was built for, the error is not caught: a build must
- * not lose the diagnostics unnoticed.
+ * incompatible API during diagnostics registration or checking turns the analyzers off to preserve
+ * completion and highlighting. Propagate the error in the build compiler or if we cannot identify
+ * the versions: a build must not lose diagnostics unnoticed.
  */
 internal inline fun ifCompatible(block: () -> Unit) {
     if (Compatibility.failed) return
@@ -89,7 +88,7 @@ internal object Compatibility {
     fun fail(error: LinkageError) {
         val builtFor = Compatibility::class.java.getResource("kotlin-version.txt")?.readText()?.trim()
         val running = KotlinCompilerVersion.getVersion()
-        if (builtFor == running) throw error
+        if (builtFor.isNullOrBlank() || running.isNullOrBlank() || builtFor == running) throw error
         failed = true
         System.err.println("DotKtX.Compose.UI.Analyzers was built for Kotlin $builtFor and does not work with Kotlin $running; its diagnostics are off. $error")
     }
