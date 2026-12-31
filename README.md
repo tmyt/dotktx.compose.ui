@@ -21,8 +21,8 @@ fun main() = application {
 
 | Package | Kotlin package | State |
 |---|---|---|
-| `DotKtX.Compose.UI.WinUI` | `dotktx.compose.ui.winui` | experimental; .NET 10; DotKt SDK 0.9.44 |
-| `DotKtX.Compose.UI.AppKit` | `dotktx.compose.ui.appkit` | experimental; .NET 10; DotKt SDK 0.9.44 |
+| `DotKtX.Compose.UI.WinUI` | `dotktx.compose.ui.winui` | experimental; .NET 10; DotKt SDK 0.9.45 |
+| `DotKtX.Compose.UI.AppKit` | `dotktx.compose.ui.appkit` | experimental; .NET 10; DotKt SDK 0.9.45 |
 
 The same program on AppKit (macOS). Controls take title strings instead of content, and `main` needs no
 thread attribute because AppKit runs on the main thread:
@@ -132,7 +132,7 @@ architecture (a universal Release bundle fails code-signature validation). Desig
 
 ## Packages
 
-Reference `DotKtX.Compose.UI.WinUI` or `DotKtX.Compose.UI.AppKit` version **0.4.6** from NuGet.org.
+Reference `DotKtX.Compose.UI.WinUI` or `DotKtX.Compose.UI.AppKit` version **0.4.7** from NuGet.org.
 A WinUI application also references `Microsoft.WindowsAppSDK`. The Compose UI package brings the
 Compose runtime and, through it, the Compose compiler plugin
 (`DotKtX.AndroidX.Compose.Compiler`), so `@Composable` code compiles without further setup. It also
@@ -157,7 +157,7 @@ A complete application project:
     <StartupObject>MainKt</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="[0.4.6]" />
+    <PackageReference Include="DotKtX.Compose.UI.WinUI" Version="[0.4.7]" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
   </ItemGroup>
 </Project>
@@ -166,7 +166,7 @@ A complete application project:
 with `global.json` pinning the DotKt SDK the packages were built with:
 
 ```json
-{ "msbuild-sdks": { "DotKt.Sdk": "0.9.44" } }
+{ "msbuild-sdks": { "DotKt.Sdk": "0.9.45" } }
 ```
 
 The library is compiled against the Windows SDK projection that .NET SDK 10 selects
