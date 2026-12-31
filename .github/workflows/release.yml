@@ -47,17 +47,39 @@ jobs:
           done
           cd dotktx.compose.ui
           dotnet workload install macos
-      - name: Pack the Compose dependency
+      - name: Use the pinned GitHub release packages
+        uses: tmyt/dotkt/.github/actions/release-feed@f40af51e693ae1c08f2accf10c1eeb66ccda0987
+        with:
+          projects: |
+            dotktx.compose.ui
+            dotktx.compose
+      - name: Pack the Compose dependency for pull requests
+        if: github.event_name == 'pull_request'
         working-directory: dotktx.compose
         run: bash scripts/pack.sh
+      - name: Use the released Compose packages for the UI smoke project
+        if: github.event_name != 'pull_request'
+        working-directory: dotktx.compose
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versions=$(dotnet msbuild src/Compiler/Compiler.proj -nologo -getProperty:DotKtXComposeVersion,Version)
+          runtime=$(jq -r .Properties.DotKtXComposeVersion <<< "$versions")
+          compiler=$(jq -r .Properties.Version <<< "$versions")
+          for tag in "v$runtime" "compiler-v$compiler"; do
+            gh release download "$tag" --repo tmyt/dotktx.compose --pattern '*.nupkg' --dir artifacts/packages
+          done
       - name: Pack all Compose UI packages
         working-directory: dotktx.compose.ui
         env:
           RepositoryCommit: ${{ github.sha }}
           RepositoryUrl: https://github.com/${{ github.repository }}.git
           RepositoryType: git
+        run: bash scripts/pack.sh
+      - name: Check package outputs on PRs
+        if: github.event_name == 'pull_request'
+        working-directory: dotktx.compose.ui
         run: |
-          bash scripts/pack.sh
           shopt -s nullglob
           packages=(artifacts/packages/*.nupkg)
           if (( ${#packages[@]} != 4 )); then
@@ -100,7 +122,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
           dotnet-quality: ga
-      - uses: tmyt/dotkt/.github/actions/publish-nuget@4cbf18232031ed37241460509e3b90165176fcf7
+      - uses: tmyt/dotkt/.github/actions/publish-nuget@f40af51e693ae1c08f2accf10c1eeb66ccda0987
         with:
           nuget-user: ${{ vars.NUGET_USER }}
           packages: 'DotKtX.Compose.UI.Annotations DotKtX.Compose.UI.Analyzers DotKtX.Compose.UI.WinUI DotKtX.Compose.UI.AppKit'
+
+  release:
+    needs: publish
+    permissions:
+      contents: write
+    uses: tmyt/dotkt/.github/workflows/release-assets.yml@f40af51e693ae1c08f2accf10c1eeb66ccda0987

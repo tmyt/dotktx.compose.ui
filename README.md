@@ -193,19 +193,20 @@ runs the analyzer tests and package smoke build on pull requests. The smoke buil
 `scripts/verify-packages.sh --build-only`; the default still runs UI Automation locally.
 The workflow does not run `scripts/test-analyzers-lsp.sh`, which checks the analyzers in an installed
 Kotlin LSP; run it locally after changing the analyzers and when a new Kotlin LSP comes out.
-The workflow pins a sibling `dotktx.compose` commit. Update that pin together with the
+The workflow pins a sibling `dotktx.compose` commit. Pull requests pack the sibling locally;
+release tags use its published GitHub assets for the package smoke build. Update that pin together with the
 expected Compose runtime and compiler plugin versions when upgrading Compose.
 
 Before releasing, set `DotKtXComposeUIVersion` and confirm that the required DotKt SDK, Compose
-compiler and runtime, AtomicFU and Coroutines versions are on NuGet.org. The `v<version>` Git tag
+compiler and runtime, AtomicFU and Coroutines versions have GitHub Releases. The `v<version>` Git tag
 must match all four packages.
 
 For NuGet.org Trusted Publishing, set the `release` environment variable `NUGET_USER` to the
 personal NuGet.org profile name (`tmyt`). Configure the personal policy for owner `tmyt`,
 repository `dotktx.compose.ui`, workflow `release.yml`, and GitHub environment `release`.
 Use **Push new packages and package versions**, scoped to `DotKtX.Compose.UI.*`.
+The workflow attaches the original packages to GitHub after NuGet.org accepts them.
 Publication runs only for a matching version tag, never for a pull request or branch dispatch.
 
-After a partial upload, wait for the accepted versions to be indexed, then
-use **Re-run failed jobs** on the original run. Do not dispatch again or
+After a partial upload, use **Re-run failed jobs** on the original run. Do not dispatch again or
 rebuild: the publish job must reuse the original `unsigned-nupkgs` artifact.
