@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: tmyt/dotktx.compose
-          ref: 73073a0226069b0973e784ab6dc99ef8680f28e2
+          ref: 77ecbb738afb7893b8dea318a19c5041a9a708f5
           path: dotktx.compose
           persist-credentials: false
       - uses: actions/setup-java@v4
