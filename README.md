@@ -138,7 +138,9 @@ Compose runtime and, through it, the Compose compiler plugin
 (`DotKtX.AndroidX.Compose.Compiler`), so `@Composable` code compiles without further setup. It also
 brings `DotKtX.Compose.UI.Analyzers`, a compiler plugin that reports mistakes at build time and in the
 editor, such as a `main` without `@STAThreadAttribute`; set `DotKtXComposeUIAnalyzersEnabled` to
-`false` to build without it. The packages depend on the exact DotKt SDK they were built with.
+`false` to build without it. Packages built from this source use a direct `DotKt.Stdlib`
+version floor where referenced; published versions and transitive dependencies may still impose exact pins.
+DotKt 0.9.x does not guarantee a stable ABI.
 
 A complete application project:
 
